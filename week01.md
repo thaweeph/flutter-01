@@ -78,8 +78,8 @@ Please choose one (or "q" to quit): 2
 
 **เปรียบเทียบ ก่อน - หลัง (ลองดู)**
 
-| จุดที่เปลี่ยน | ก่อน                  | หลัง                    |
-| ------------- | --------------------- | ----------------------- |
+| จุดที่เปลี่ยน | ก่อน                   | หลัง                    |
+| ------------- | ---------------------- | ----------------------- |
 | ข้อความ       | `Text('Hello World!')` | `Text('ชื่อของตัวเอง')` |
 
 ก่อน
@@ -101,8 +101,6 @@ Please choose one (or "q" to quit): 2
 ## ขั้นที่ 2: สร้าง Widget ของตัวเอง
 
 โค้ดในขั้นที่ 1 มี Widget ที่เราสร้างเองชื่อ `MainApp` อยู่แล้ว ขั้นนี้ให้เปลี่ยนชื่อเป็น `MyApp` เพื่อให้ตรงกับเอกสารสัปดาห์ต่อ ๆ ไป
-
-วิธีเปลี่ยนชื่อทุกจุดในครั้งเดียว: คลิกที่คำว่า `MainApp` กด `F2` พิมพ์ `MyApp` แล้วกด Enter จากนั้นจัดบรรทัดให้อ่านง่าย (ใส่ comma ท้ายวงเล็บปิด แล้วกด `Shift + Alt + F`)
 
 **โค้ดฉบับเต็มของ `lib/main.dart`**
 
@@ -131,13 +129,13 @@ class MyApp extends StatelessWidget {
 
 **เปรียบเทียบ ก่อน - หลัง**
 
-| จุดที่เปลี่ยน    | ก่อน (ขั้นที่ 1)                         | หลัง (ขั้นที่ 2)                    |
-| ---------------- | ---------------------------------------- | ----------------------------------- |
-| ใน `main()`      | `runApp(const MainApp());`               | `runApp(const MyApp());`            |
-| ชื่อ class       | `class MainApp extends StatelessWidget`  | `class MyApp extends StatelessWidget` |
-| constructor      | `const MainApp({super.key});`            | `const MyApp({super.key});`         |
-| การจัดบรรทัด     | `Scaffold(body: Center(...))` บรรทัดเดียว | แยก 1 Widget ต่อบรรทัด              |
-| ผลบนหน้าจอ       | `Hello World!` กลางจอ                    | เหมือนเดิมทุกอย่าง                  |
+| จุดที่เปลี่ยน | ก่อน (ขั้นที่ 1)                          | หลัง (ขั้นที่ 2)                      |
+| ------------- | ----------------------------------------- | ------------------------------------- |
+| ใน `main()`   | `runApp(const MainApp());`                | `runApp(const MyApp());`              |
+| ชื่อ class    | `class MainApp extends StatelessWidget`   | `class MyApp extends StatelessWidget` |
+| constructor   | `const MainApp({super.key});`             | `const MyApp({super.key});`           |
+| การจัดบรรทัด  | `Scaffold(body: Center(...))` บรรทัดเดียว | แยก 1 Widget ต่อบรรทัด                |
+| ผลบนหน้าจอ    | `Hello World!` กลางจอ                     | เหมือนเดิมทุกอย่าง                    |
 
 ก่อน
 
@@ -257,14 +255,14 @@ class MyApp extends StatelessWidget {
 
 **เปรียบเทียบ ก่อน - หลัง**
 
-| จุดที่เปลี่ยน         | ก่อน (ขั้นที่ 2)         | หลัง (ขั้นที่ 3)                                  |
-| --------------------- | ------------------------ | ------------------------------------------------- |
-| `const` ของ `MaterialApp` | `return const MaterialApp(` | `return MaterialApp(` (เอา `const` ออก)        |
-| ป้าย DEBUG            | มีป้าย DEBUG มุมขวาบน    | `debugShowCheckedModeBanner: false,` (ซ่อนป้าย)   |
-| สีธีม                 | ค่าเริ่มต้นของ Flutter   | `theme: ThemeData(colorSchemeSeed: Colors.blue),` |
-| แถบด้านบน             | ไม่มี                    | `appBar: AppBar(...)` ชื่อ "โปรไฟล์ของฉัน"         |
-| `body`                | `body: Center(`          | `body: const Center(` (ย้าย `const` มาไว้ตรงนี้)  |
-| ข้อความ               | `Hello World!`           | เหมือนเดิม                                        |
+| จุดที่เปลี่ยน             | ก่อน (ขั้นที่ 2)            | หลัง (ขั้นที่ 3)                                  |
+| ------------------------- | --------------------------- | ------------------------------------------------- |
+| `const` ของ `MaterialApp` | `return const MaterialApp(` | `return MaterialApp(` (เอา `const` ออก)           |
+| ป้าย DEBUG                | มีป้าย DEBUG มุมขวาบน       | `debugShowCheckedModeBanner: false,` (ซ่อนป้าย)   |
+| สีธีม                     | ค่าเริ่มต้นของ Flutter      | `theme: ThemeData(colorSchemeSeed: Colors.blue),` |
+| แถบด้านบน                 | ไม่มี                       | `appBar: AppBar(...)` ชื่อ "โปรไฟล์ของฉัน"        |
+| `body`                    | `body: Center(`             | `body: const Center(` (ย้าย `const` มาไว้ตรงนี้)  |
+| ข้อความ                   | `Hello World!`              | เหมือนเดิม                                        |
 
 ก่อน
 
@@ -359,14 +357,14 @@ class MyApp extends StatelessWidget {
 
 **เปรียบเทียบ ก่อน - หลัง**
 
-| จุดที่เปลี่ยน         | ก่อน (ขั้นที่ 3)        | หลัง (ขั้นที่ 4)                                      |
-| --------------------- | ----------------------- | ----------------------------------------------------- |
-| ข้อความ               | `'Hello World!'`        | `'สมชาย ใจดี'`                                        |
-| ขนาดตัวอักษร          | ขนาดปกติ                | `fontSize: 28`                                        |
-| ความหนา               | ปกติ                    | `fontWeight: FontWeight.bold`                         |
-| สีตัวอักษร            | สีดำ                    | `color: Colors.blue`                                  |
-| `const` ของ `TextStyle` | —                     | ไม่ต้องใส่ เพราะ `const Center` ด้านนอกครอบคลุมให้แล้ว |
-| `MaterialApp`, `theme`, `appBar` | มีครบ        | เหมือนเดิม                                            |
+| จุดที่เปลี่ยน                    | ก่อน (ขั้นที่ 3) | หลัง (ขั้นที่ 4)                                       |
+| -------------------------------- | ---------------- | ------------------------------------------------------ |
+| ข้อความ                          | `'Hello World!'` | `'สมชาย ใจดี'`                                         |
+| ขนาดตัวอักษร                     | ขนาดปกติ         | `fontSize: 28`                                         |
+| ความหนา                          | ปกติ             | `fontWeight: FontWeight.bold`                          |
+| สีตัวอักษร                       | สีดำ             | `color: Colors.blue`                                   |
+| `const` ของ `TextStyle`          | —                | ไม่ต้องใส่ เพราะ `const Center` ด้านนอกครอบคลุมให้แล้ว |
+| `MaterialApp`, `theme`, `appBar` | มีครบ            | เหมือนเดิม                                             |
 
 ก่อน
 
@@ -487,15 +485,15 @@ class MyApp extends StatelessWidget {
 
 **เปรียบเทียบ ก่อน - หลัง**
 
-| จุดที่เปลี่ยน     | ก่อน (ขั้นที่ 4)                 | หลัง (ขั้นที่ 5)                                     |
-| ----------------- | -------------------------------- | ---------------------------------------------------- |
-| Widget ใน `body`  | `const Center(child: ...)`       | `const Padding(child: Column(children: [...]))`      |
-| ตำแหน่งเนื้อหา    | กึ่งกลางจอ                       | ชิดซ้ายบน เว้นขอบ 24 (`EdgeInsets.all(24)`)          |
-| จำนวนลูก          | 1 ตัว (`child`)                  | หลายตัว (`children`)                                 |
-| `Text` ชื่อ       | ลูกของ `Center`                  | ลูกตัวแรกของ `Column` (โค้ดเหมือนเดิม)               |
-| เนื้อหาใหม่       | ไม่มี                            | ชั้นปี, หัวข้องานอดิเรก, งานอดิเรก 3 อย่าง, `SizedBox` คั่น |
-| `const`           | อยู่ที่ `Center`                 | ย้ายมาอยู่ที่ `Padding`                              |
-| `MaterialApp`, `theme`, `appBar` | มีครบ             | เหมือนเดิม                                           |
+| จุดที่เปลี่ยน                    | ก่อน (ขั้นที่ 4)           | หลัง (ขั้นที่ 5)                                            |
+| -------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| Widget ใน `body`                 | `const Center(child: ...)` | `const Padding(child: Column(children: [...]))`             |
+| ตำแหน่งเนื้อหา                   | กึ่งกลางจอ                 | ชิดซ้ายบน เว้นขอบ 24 (`EdgeInsets.all(24)`)                 |
+| จำนวนลูก                         | 1 ตัว (`child`)            | หลายตัว (`children`)                                        |
+| `Text` ชื่อ                      | ลูกของ `Center`            | ลูกตัวแรกของ `Column` (โค้ดเหมือนเดิม)                      |
+| เนื้อหาใหม่                      | ไม่มี                      | ชั้นปี, หัวข้องานอดิเรก, งานอดิเรก 3 อย่าง, `SizedBox` คั่น |
+| `const`                          | อยู่ที่ `Center`           | ย้ายมาอยู่ที่ `Padding`                                     |
+| `MaterialApp`, `theme`, `appBar` | มีครบ                      | เหมือนเดิม                                                  |
 
 ก่อน
 
