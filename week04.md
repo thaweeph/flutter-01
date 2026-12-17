@@ -1,16 +1,16 @@
 # สัปดาห์ที่ 4: ข้อมูลจริง: Model ฟอร์ม การบันทึก และอินเทอร์เน็ต
 
-**เป้าหมาย:** ต่อยอดแอป 6 หน้าจาก[สัปดาห์ที่ 3](week03.md) ให้ใช้ **ข้อมูลจริง** คือ เก็บข้อมูลเป็น class (Model) ตรวจข้อมูลก่อนบันทึก บันทึกข้อมูลให้อยู่ถาวรแม้ปิดแอป และดึงข้อมูลจากอินเทอร์เน็ต ปิดท้ายด้วยมินิโปรเจกต์หน้า "เพื่อนร่วมชั้น" ที่โหลดรายชื่อจากเว็บ
+**เป้าหมาย:** ต่อยอดแอป 6 หน้าจาก[สัปดาห์ที่ 3](week03.md) ให้ใช้ **ข้อมูลจริง** คือ เก็บข้อมูลเป็น class (Model) ตรวจข้อมูลก่อนบันทึก บันทึกข้อมูลลงฐานข้อมูล SQLite ให้อยู่ถาวรแม้ปิดแอป และดึงข้อมูลจากอินเทอร์เน็ต ปิดท้ายด้วยมินิโปรเจกต์หน้า "เพื่อนร่วมชั้น" ที่โหลดรายชื่อจากเว็บ
 
 | ขั้น | หัวข้อ                             | สิ่งที่ได้เรียน                                                                        |
 | ---- | ---------------------------------- | -------------------------------------------------------------------------------------- |
 | 16   | เก็บข้อมูลวิชาเป็น class (Model)   | `class`, field, constructor, โฟลเดอร์ `lib/models/`, `import '../...'`                 |
 | 17   | ฟอร์มที่ตรวจข้อมูลก่อนบันทึก       | `Form`, `GlobalKey<FormState>`, `TextFormField`, `validator`                           |
-| 18   | บันทึกโปรไฟล์ให้อยู่ถาวร           | `flutter pub add`, `shared_preferences`, `Future`, `async`/`await`, `mounted`          |
-| 19   | บันทึกรายการที่ต้องอ่าน            | `toJson()`, `fromJson()`, `jsonEncode`, `jsonDecode`, `Checkbox`, `where`              |
-| 20   | เพื่อนร่วมชั้นจากเน็ต (มินิโปรเจกต์) | `http.get`, `Uri.parse`, `statusCode`, `FutureBuilder`, `CircularProgressIndicator` |
+| 18   | บันทึกโปรไฟล์ลงฐานข้อมูล SQLite    | `flutter pub add`, `sqflite`, `CREATE TABLE`, `Future`, `async`/`await`, `mounted`     |
+| 19   | บันทึกรายการที่ต้องอ่าน            | `insert`, `query`, `update`, `delete`, `fromMap()`, `Checkbox`, `where`                |
+| 20   | เพื่อนร่วมชั้นจากเน็ต (มินิโปรเจกต์) | `http.get`, `jsonDecode`, `fromJson()`, `statusCode`, `FutureBuilder`                  |
 
-**เริ่มต้น:** เปิดโปรเจกต์ `myapp` เดิม ใช้โค้ดจาก[ขั้นที่ 15 ของสัปดาห์ที่ 3](week03.md#ขั้นที่-15-รายการที่ต้องอ่าน-มินิโปรเจกต์สัปดาห์ที่-3) ซึ่งมี 7 ไฟล์ คือ `main.dart` และ 6 ไฟล์ใน `pages/` (สัปดาห์นี้ **ไม่ต้องแก้** `main.dart` และ `image_page.dart`) ขั้นที่ 18–20 ต้อง **ต่ออินเทอร์เน็ต** เพื่อติดตั้งแพ็กเกจและดึงข้อมูล
+**เริ่มต้น:** เปิดโปรเจกต์ `myapp` เดิม ใช้โค้ดจาก[ขั้นที่ 15 ของสัปดาห์ที่ 3](week03.md#ขั้นที่-15-รายการที่ต้องอ่าน-มินิโปรเจกต์สัปดาห์ที่-3) ซึ่งมี 7 ไฟล์ คือ `main.dart` และ 6 ไฟล์ใน `pages/` (สัปดาห์นี้ **ไม่ต้องแก้** `main.dart` และ `image_page.dart`) ขั้นที่ 18 และ 20 ต้อง **ต่ออินเทอร์เน็ต** เพื่อติดตั้งแพ็กเกจและดึงข้อมูล
 
 > ถ้าทำแบบฝึกหัดสัปดาห์ที่ 3 ไว้ เก็บไว้ได้เลย ยกเว้น `reading_list_page.dart` ซึ่งขั้นที่ 19 จะเขียนใหม่ทั้งไฟล์ (ข้อ 5 ที่ใช้ `List<bool>` จะถูกแทนด้วยวิธีที่ดีกว่า)
 
@@ -513,42 +513,148 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
 **ลองดู:** เพิ่ม `autovalidateMode: AutovalidateMode.onUserInteraction,` ใน `Form` (ต่อจาก `key: formKey,`) ข้อความสีแดงจะขึ้นและหายทันทีขณะพิมพ์ ไม่ต้องรอกดบันทึก
 
-## ขั้นที่ 18: บันทึกโปรไฟล์ให้อยู่ถาวร
+## ขั้นที่ 18: บันทึกโปรไฟล์ลงฐานข้อมูล SQLite
 
-สัปดาห์ที่ 3 เราเห็นแล้วว่ากด `R` (Hot Restart) แล้วชื่อที่แก้และจำนวนถูกใจกลับเป็นค่าเดิม เพราะ state อยู่แค่ในหน่วยความจำ ขั้นนี้จะใช้แพ็กเกจ **`shared_preferences`** บันทึกข้อมูลเล็ก ๆ ลงในเครื่อง (บน Chrome คือ Local Storage ของเบราว์เซอร์) ข้อมูลจึงยังอยู่แม้ปิดแอป
+สัปดาห์ที่ 3 เราเห็นแล้วว่ากด `R` (Hot Restart) แล้วชื่อที่แก้และจำนวนถูกใจกลับเป็นค่าเดิม เพราะ state อยู่แค่ในหน่วยความจำ ขั้นนี้จะบันทึกข้อมูลลง **SQLite** ซึ่งเป็นฐานข้อมูลขนาดเล็กที่อยู่ในเครื่องของผู้ใช้เอง ไม่ต้องมีเซิร์ฟเวอร์ ข้อมูลจึงยังอยู่แม้ปิดแอป
 
-### 18.1 ติดตั้งแพ็กเกจ `shared_preferences`
+SQLite เก็บข้อมูลเป็น **ตาราง (table)** เหมือนตารางใน Excel สัปดาห์นี้ใช้ 2 ตาราง
 
-1. **หยุดแอปที่รันอยู่** (กด `q` ในเทอร์มินัล หรือปุ่มสี่เหลี่ยมสีแดงใน VS Code)
-2. เปิดเทอร์มินัลใน VS Code (`` Ctrl + ` ``) ให้อยู่ในโฟลเดอร์ `myapp` แล้วพิมพ์
+```text
+ไฟล์ฐานข้อมูล myapp.db
 
-```bash
-flutter pub add shared_preferences
+ตาราง profile (ขั้นที่ 18) มีแถวเดียวเสมอ
+| id | name        | major                  | likes |
+| 1  | สมชาย ใจดี   | นักศึกษาชั้นปีที่ 2 ...     | 3     |
+
+ตาราง reading_items (ขั้นที่ 19) 1 แถว = 1 เรื่อง
+| id | title             | done |
+| 1  | ทบทวน Widget tree | 1    |   ← 1 = อ่านแล้ว
+| 2  | อ่านเรื่อง setState  | 0    |   ← 0 = ยังไม่อ่าน
 ```
 
-3. เปิด `pubspec.yaml` จะเห็นบรรทัด `shared_preferences: ^เลขเวอร์ชัน` เพิ่มใต้ `dependencies:` ให้อัตโนมัติ (เลขเวอร์ชันขึ้นกับวันที่ติดตั้ง ไม่ต้องตรงกับเพื่อน)
-4. รันแอปใหม่ด้วย `F5` หรือ `flutter run -d chrome --web-port 8080`
+```text
+lib/
+├── main.dart
+├── database/                    ← โฟลเดอร์ใหม่
+│   └── app_database.dart        ← ไฟล์ใหม่: เปิดฐานข้อมูลและสร้างตาราง
+├── models/
+│   └── subject.dart
+└── pages/
+    ├── home_page.dart           ← แก้
+    └── ...
+```
 
-> **ทำไมต้องหยุดแอป:** แพ็กเกจที่คุยกับระบบ (เรียกว่า plugin) ใช้ Hot Reload หรือ Hot Restart ไม่ได้ ต้องรันแอปใหม่ทั้งหมด ถ้าไม่ทำจะเจอ `MissingPluginException`
+### 18.1 ติดตั้งแพ็กเกจ `sqflite`
+
+1. **หยุดแอปที่รันอยู่** (กด `q` ในเทอร์มินัล หรือปุ่มสี่เหลี่ยมสีแดงใน VS Code)
+2. เปิดเทอร์มินัลใน VS Code (`` Ctrl + ` ``) ให้อยู่ในโฟลเดอร์ `myapp` แล้วรันทีละบรรทัด
+
+```bash
+flutter pub add sqflite sqflite_common_ffi_web
+dart run sqflite_common_ffi_web:setup
+```
+
+3. เปิด `pubspec.yaml` จะเห็น `sqflite` และ `sqflite_common_ffi_web` เพิ่มใต้ `dependencies:` ให้อัตโนมัติ (เลขเวอร์ชันขึ้นกับวันที่ติดตั้ง ไม่ต้องตรงกับเพื่อน)
+4. เปิดโฟลเดอร์ `web` จะเห็นไฟล์ใหม่ 2 ไฟล์ คือ `sqlite3.wasm` และ `sqflite_sw.js` (อย่าลบ ถ้าใช้ Git ให้ commit ไปด้วย)
+
+| แพ็กเกจ                  | หน้าที่                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `sqflite`                | คำสั่งใช้งาน SQLite ใน Flutter (Android, iOS และ macOS ใช้ตัวนี้ตัวเดียวก็พอ)      |
+| `sqflite_common_ffi_web` | ทำให้ `sqflite` ทำงานบน **Chrome** ได้ เพราะเบราว์เซอร์ไม่มี SQLite ในตัว            |
+
+> **ทำไมต้องหยุดแอป:** แพ็กเกจที่คุยกับระบบ (เรียกว่า plugin) ใช้ Hot Reload หรือ Hot Restart ไม่ได้ ต้องรันแอปใหม่ทั้งหมด ถ้าไม่ทำอาจเจอ `MissingPluginException`
 >
-> **ทำไมต้อง `--web-port 8080`:** Chrome เก็บข้อมูลแยกตามพอร์ต ถ้าไม่ระบุ Flutter จะสุ่มพอร์ตใหม่ทุกครั้งที่รัน ปิดแล้วเปิดใหม่ข้อมูลจึงดูเหมือนหาย ถ้ารันด้วย `F5` ให้ตั้งค่าในข้อ 18.3
+> **รันบน Windows ได้ไหม:** ชุดแพ็กเกจนี้ใช้ได้กับ Chrome, Android, iOS และ macOS ถ้าเลือกรันเป็นแอป Windows จะเปิดฐานข้อมูลไม่ได้ ให้เลือก **Chrome** เหมือนทุกสัปดาห์
 
-### 18.2 โหลดและบันทึกใน `lib/pages/home_page.dart`
+### 18.2 สร้างไฟล์ฐานข้อมูล `lib/database/app_database.dart`
 
-ต่อจากโค้ดขั้นที่ 15 ให้แก้ 5 จุด
+สร้างโฟลเดอร์ `database` ใน `lib` แล้วสร้างไฟล์ `app_database.dart` ไฟล์นี้มีหน้าที่เปิดฐานข้อมูลและสร้างตาราง ทุกหน้าที่ต้องใช้ฐานข้อมูลจะเรียกผ่านไฟล์นี้
 
-1. เพิ่ม `import` ของแพ็กเกจ
-2. เพิ่มตัวแปร `prefs` ต่อจาก state เดิม
-3. เพิ่ม `initState()` และเมธอด `loadProfile()`, `saveProfile()`
+**โค้ดฉบับเต็มของ** `lib/database/app_database.dart` (ไฟล์ใหม่)
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+
+class AppDatabase {
+  static Future<Database>? _database; // ฐานข้อมูลที่เปิดไว้แล้ว เก็บไว้ใช้ซ้ำ
+
+  // ทุกหน้าเรียกเมธอดนี้เพื่อขอใช้ฐานข้อมูล
+  static Future<Database> open() {
+    _database ??= _openDatabase(); // เปิดเฉพาะครั้งแรก
+    return _database!;
+  }
+
+  static Future<Database> _openDatabase() {
+    if (kIsWeb) {
+      databaseFactory = databaseFactoryFfiWeb; // รันบน Chrome ให้ใช้ SQLite แบบเว็บ
+    }
+    return openDatabase('myapp.db', version: 1, onCreate: _createTables);
+  }
+
+  // ทำงานครั้งเดียว ตอนที่ในเครื่องยังไม่มีฐานข้อมูลนี้
+  static Future<void> _createTables(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE profile (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        major TEXT NOT NULL,
+        likes INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE reading_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        done INTEGER NOT NULL
+      )
+    ''');
+
+    // รายการตัวอย่าง (ใช้ในขั้นที่ 19)
+    await db.insert('reading_items', {'title': 'ทบทวน Widget tree', 'done': 0});
+    await db.insert('reading_items', {'title': 'อ่านเรื่อง setState', 'done': 0});
+  }
+}
+```
+
+**อธิบาย**
+
+- **แพ็กเกจ (package)** คือโค้ดที่คนอื่นเขียนไว้ให้ใช้ ค้นหาได้ที่ [pub.dev](https://pub.dev) คำสั่ง `flutter pub add ชื่อแพ็กเกจ` จะดาวน์โหลดและเพิ่มชื่อลงใน `pubspec.yaml` ให้
+- การอ่าน/เขียนฐานข้อมูลใช้เวลา (แม้จะสั้นมาก) คำสั่งเหล่านี้จึงคืนค่าเป็น **`Future`** แปลว่า "ค่าที่จะได้ในอนาคต" ต้องใช้ `await` เพื่อรอ และเมธอดที่มี `await` ต้องเป็น `async` (เหมือน `await Navigator.push` ในขั้นที่ 14)
+- `Future<Database>` คือ "ในอนาคตจะได้ฐานข้อมูล" ส่วน `Future<void>` คือเมธอดที่ต้องรอ แต่ไม่ได้คืนค่าอะไร
+- `static` คือของที่เป็นของ class โดยตรง เรียกใช้ด้วย `AppDatabase.open()` ได้เลย ไม่ต้องสร้าง object ก่อน ทุกหน้าจึงใช้ฐานข้อมูลตัวเดียวกัน
+- `_database ??= _openDatabase()` คือ "ถ้า `_database` ยังเป็น `null` ให้เปิดฐานข้อมูลแล้วเก็บไว้" เรียก `open()` กี่ครั้งก็เปิดจริงแค่ครั้งแรก
+- ชื่อที่ขึ้นต้นด้วย `_` ใช้ได้เฉพาะในไฟล์นี้ หน้าอื่นจึงเรียกได้แค่ `open()`
+- `kIsWeb` เป็น `true` เมื่อรันบนเบราว์เซอร์ ถ้ารันบน Android หรือ iOS จะข้ามบรรทัดนี้ไป
+- `openDatabase('myapp.db', ...)` เปิดฐานข้อมูลชื่อ `myapp.db` ถ้ายังไม่มีจะสร้างให้ แล้วเรียก `onCreate` เพื่อสร้างตาราง **ครั้งต่อไปจะไม่เรียก `onCreate` อีก**
+- `'''...'''` คือข้อความหลายบรรทัด ข้างในเป็นภาษา **SQL** ซึ่งเป็นภาษาสำหรับสั่งฐานข้อมูล
+
+| คำใน SQL                    | ความหมาย                                                   |
+| --------------------------- | ---------------------------------------------------------- |
+| `CREATE TABLE profile (...)` | สร้างตารางชื่อ `profile` ในวงเล็บคือรายชื่อคอลัมน์               |
+| `TEXT`, `INTEGER`           | ชนิดข้อมูล: ข้อความ (`String`) และจำนวนเต็ม (`int`)            |
+| `NOT NULL`                  | ห้ามเว้นว่าง                                                  |
+| `PRIMARY KEY`               | คอลัมน์ที่ใช้ระบุแถว ห้ามซ้ำกัน                                  |
+| `AUTOINCREMENT`             | ให้ฐานข้อมูลออกเลข `id` ให้เอง เพิ่มขึ้นเรื่อย ๆ และไม่ใช้เลขเดิมซ้ำ |
+
+> **แก้ตารางแล้วไม่มีอะไรเปลี่ยน?** เพราะ `onCreate` ทำงานแค่ตอนยังไม่มีฐานข้อมูล ระหว่างฝึก ถ้าสร้างตารางผิดให้แก้โค้ดแล้วเปลี่ยนชื่อไฟล์ เช่น `'myapp2.db'` แอปจะสร้างฐานข้อมูลใหม่ (ข้อมูลเดิมจะไม่ตามมา) ส่วนแอปจริงที่มีผู้ใช้แล้วจะเพิ่มเลข `version` และเขียน `onUpgrade` เพื่อแก้ตารางโดยข้อมูลไม่หาย
+
+### 18.3 โหลดและบันทึกใน `lib/pages/home_page.dart`
+
+ต่อจากโค้ดขั้นที่ 15 ให้แก้ 4 จุด
+
+1. เพิ่ม `import` 2 บรรทัด
+2. เพิ่ม `initState()` และเมธอด `loadProfile()`, `saveProfile()`
+3. ปุ่มดินสอ: เรียก `saveProfile()` หลังรับค่ากลับ
 4. ปุ่มถูกใจ: เรียก `saveProfile()` หลัง `setState`
-5. ปุ่มดินสอ: เรียก `saveProfile()` หลังรับค่ากลับ
 
 **เปรียบเทียบ ก่อน - หลัง**
 
 | จุดที่เปลี่ยน     | ก่อน (ขั้นที่ 15)                          | หลัง (ขั้นที่ 18)                                                 |
 | ----------------- | ------------------------------------------ | ----------------------------------------------------------------- |
-| `import`          | `material_ui` + 4 หน้า                     | เพิ่ม `package:shared_preferences/shared_preferences.dart`        |
-| ตัวแปรใน State    | `likes`, `showContact`, `name`, `major`    | เพิ่ม `final prefs = SharedPreferencesAsync();`                   |
+| `import`          | `material_ui` + 4 หน้า                     | เพิ่ม `package:sqflite/sqflite.dart` และ `app_database.dart`      |
 | ตอนเปิดหน้า       | ใช้ค่าเริ่มต้นในโค้ดเสมอ                   | `initState()` เรียก `loadProfile()` อ่านค่าที่เคยบันทึกไว้        |
 | เมธอดใหม่         | —                                          | `loadProfile()` และ `saveProfile()` (เป็น `async`)                |
 | กดถูกใจ           | `setState` อย่างเดียว                      | `setState` แล้ว `saveProfile()`                                   |
@@ -595,7 +701,8 @@ class _HomePageState extends State<HomePage> {
 
 ```dart
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart'; // ← เพิ่ม
+import 'package:sqflite/sqflite.dart'; // ← เพิ่ม
+import '../database/app_database.dart'; // ← เพิ่ม
 import 'edit_profile_page.dart';
 ```
 
@@ -605,7 +712,6 @@ class _HomePageState extends State<HomePage> {
   bool showContact = true;
   String name = 'สมชาย ใจดี';
   String major = 'นักศึกษาชั้นปีที่ 2 สาขาวิทยาการคอมพิวเตอร์';
-  final prefs = SharedPreferencesAsync(); // ← เพิ่ม
 
   // ===== ส่วนที่เพิ่มใหม่: โหลดและบันทึกข้อมูล =====
   @override
@@ -615,21 +721,24 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> loadProfile() async {
-    final savedName = await prefs.getString('name');
-    final savedMajor = await prefs.getString('major');
-    final savedLikes = await prefs.getInt('likes');
+    final db = await AppDatabase.open();
+    final rows = await db.query('profile');
+    if (rows.isEmpty) return; // ยังไม่เคยบันทึก ใช้ค่าเริ่มต้นเดิม
     if (!mounted) return; // หน้าถูกปิดไปแล้ว ไม่ต้องทำต่อ
     setState(() {
-      name = savedName ?? name;
-      major = savedMajor ?? major;
-      likes = savedLikes ?? likes;
+      name = rows.first['name'] as String;
+      major = rows.first['major'] as String;
+      likes = rows.first['likes'] as int;
     });
   }
 
   Future<void> saveProfile() async {
-    await prefs.setString('name', name);
-    await prefs.setString('major', major);
-    await prefs.setInt('likes', likes);
+    final db = await AppDatabase.open();
+    await db.insert(
+      'profile',
+      {'id': 1, 'name': name, 'major': major, 'likes': likes},
+      conflictAlgorithm: ConflictAlgorithm.replace, // มีแถว id 1 แล้ว ให้เขียนทับ
+    );
   }
   // ==========================
 
@@ -659,19 +768,26 @@ class _HomePageState extends State<HomePage> {
 
 **อธิบาย**
 
-- **แพ็กเกจ (package)** คือโค้ดที่คนอื่นเขียนไว้ให้ใช้ ค้นหาได้ที่ [pub.dev](https://pub.dev) คำสั่ง `flutter pub add ชื่อแพ็กเกจ` จะดาวน์โหลดและเพิ่มชื่อลงใน `pubspec.yaml` ให้
-- `shared_preferences` เก็บข้อมูลเป็นคู่ **"ชื่อ (key): ค่า"** เหมือน Map เช่น `'name': 'สมชาย ใจดี'` เก็บได้เฉพาะชนิดพื้นฐาน (`String`, `int`, `double`, `bool`, `List<String>`)
-- คำสั่งที่ใช้: `setString('name', name)` บันทึก และ `getString('name')` อ่าน (ชนิดอื่นใช้ `setInt`/`getInt`, `setBool`/`getBool` ฯลฯ) **ชื่อ key ตอนบันทึกกับตอนอ่านต้องสะกดตรงกัน**
-- การอ่าน/เขียนข้อมูลในเครื่องใช้เวลา (แม้จะสั้นมาก) คำสั่งเหล่านี้จึงคืนค่าเป็น **`Future`** แปลว่า "ค่าที่จะได้ในอนาคต" ต้องใช้ `await` เพื่อรอ และเมธอดที่มี `await` ต้องเป็น `async` (เหมือน `await Navigator.push` ในขั้นที่ 14)
-- `Future<void>` คือเมธอด `async` ที่ไม่ได้คืนค่าอะไร
-- `getString` คืน `null` ถ้ายังไม่เคยบันทึก (เปิดแอปครั้งแรก) จึงใช้ `savedName ?? name` คือ "ถ้าไม่มีค่าที่บันทึกไว้ ให้ใช้ค่าเริ่มต้นเดิม"
+- `db.query('profile')` อ่านทุกแถวในตาราง `profile` ได้เป็น **List ของ Map** 1 Map คือ 1 แถว ชื่อ key คือชื่อคอลัมน์ เช่น `[{'id': 1, 'name': 'สมชาย ใจดี', 'major': '...', 'likes': 3}]`
+- `rows.isEmpty` เป็น `true` ตอนเปิดแอปครั้งแรก เพราะยังไม่เคยบันทึก จึงจบเมธอดและใช้ค่าเริ่มต้นเดิม
+- `rows.first['name'] as String` หยิบแถวแรก แล้วอ่านคอลัมน์ `name` ต้องบอกชนิดด้วย `as String` เพราะ Dart ไม่รู้ว่าแต่ละคอลัมน์เป็นชนิดอะไร **ชื่อคอลัมน์ต้องสะกดตรงกับใน `CREATE TABLE`**
+- `db.insert('profile', {...})` เพิ่มแถวใหม่จาก Map
+- เรามีโปรไฟล์เดียว จึงใช้ `'id': 1` เสมอ ครั้งแรกจะเพิ่มแถวใหม่ ครั้งต่อไป `id` ซ้ำ `ConflictAlgorithm.replace` สั่งให้ **เขียนทับแถวเดิม** ถ้าไม่ใส่จะเกิด error `UNIQUE constraint failed`
 - `initState()` เป็น `async` ไม่ได้ จึงแยกงานโหลดไปไว้ในเมธอด `loadProfile()` แล้วเรียกจาก `initState()` อีกที หน้าจอจะแสดงค่าเริ่มต้นแวบหนึ่งก่อน แล้วค่อยเปลี่ยนเป็นค่าที่บันทึกไว้เมื่อโหลดเสร็จ
 - `mounted` เป็น `true` ถ้าหน้านี้ยังเปิดอยู่ ระหว่างรอ `await` ผู้ใช้อาจปิดหน้าไปแล้ว ถ้าเรียก `setState` ตอนนั้นจะเกิด error จึงต้องเช็กก่อนทุกครั้งที่จะ `setState` หลัง `await`
 - `saveProfile()` เรียกหลัง `setState` ได้เลยโดยไม่ต้อง `await` เพราะไม่ต้องรอให้บันทึกเสร็จก่อนทำอย่างอื่น
 
-### 18.3 (แนะนำ) ให้ `F5` ใช้พอร์ตเดิมทุกครั้ง
+### 18.4 ใช้พอร์ตเดิมทุกครั้งที่รันบน Chrome
 
-ถ้ารันด้วย `F5` ให้สร้างไฟล์ `.vscode/launch.json` ในโฟลเดอร์ `myapp` (หรือเปิดแถบ **Run and Debug** แล้วกด **create a launch.json file** > **Dart & Flutter**) แล้วใส่ `args` ดังนี้
+Chrome เก็บข้อมูลแยกตามพอร์ต ถ้าไม่ระบุ Flutter จะสุ่มพอร์ตใหม่ทุกครั้งที่รัน ปิดแล้วเปิดใหม่ข้อมูลจึงดูเหมือนหาย
+
+**รันในเทอร์มินัล** ให้ใช้คำสั่งนี้แทน `flutter run`
+
+```bash
+flutter run -d chrome --web-port 8080
+```
+
+**รันด้วย `F5`** ให้สร้างไฟล์ `.vscode/launch.json` ในโฟลเดอร์ `myapp` (หรือเปิดแถบ **Run and Debug** แล้วกด **create a launch.json file** > **Dart & Flutter**) แล้วใส่ `args` ดังนี้
 
 ```json
 {
@@ -689,19 +805,23 @@ class _HomePageState extends State<HomePage> {
 
 **ลองดู:** กดถูกใจ 3 ครั้ง แก้ชื่อ แล้วกด `R` (Hot Restart) ชื่อและจำนวนถูกใจ **ยังอยู่** (ต่างจากสัปดาห์ที่ 3) จากนั้นลองปิดแอปแล้วรันใหม่ ข้อมูลก็ยังอยู่
 
-**ลองดู:** บน Chrome กด `F12` > แท็บ **Application** > **Local Storage** จะเห็นข้อมูลที่บันทึกไว้ (ชื่อ key ขึ้นต้นด้วย `flutter.`)
+**ลองดู:** เพิ่ม `debugPrint('$rows');` ใน `loadProfile()` ต่อจากบรรทัด `db.query` แล้วกด `R` ในเทอร์มินัลจะเห็นข้อมูลในตาราง เช่น `[{id: 1, name: สมชาย ใจดี, major: ..., likes: 3}]` (ลองเสร็จแล้วลบออก)
 
 ## ขั้นที่ 19: บันทึกรายการที่ต้องอ่าน
 
-หน้ารายการที่ต้องอ่านมีข้อมูลเป็น **List** และแต่ละรายการมี 2 อย่าง คือ ชื่อเรื่อง กับ อ่านแล้วหรือยัง ขั้นนี้จะ
+หน้ารายการที่ต้องอ่านมีข้อมูลหลายรายการ แต่ละรายการมีชื่อเรื่อง กับ อ่านแล้วหรือยัง ขั้นนี้จะ
 
-1. สร้าง Model `ReadingItem` เก็บ "ชื่อเรื่อง + อ่านแล้วหรือยัง" ไว้ด้วยกัน (วิธีที่ดีกว่า `List<bool>` ในแบบฝึกหัดข้อ 5 สัปดาห์ที่ 3)
-2. แปลงทั้ง List เป็นข้อความ **JSON** แล้วบันทึกด้วย `shared_preferences` (เพราะ `shared_preferences` เก็บ object ของเราตรง ๆ ไม่ได้)
+1. สร้าง Model `ReadingItem` เก็บข้อมูลของ 1 เรื่องไว้ด้วยกัน (วิธีที่ดีกว่า `List<bool>` ในแบบฝึกหัดข้อ 5 สัปดาห์ที่ 3)
+2. บันทึกลงตาราง `reading_items` ที่สร้างไว้แล้วในขั้นที่ 18 โดย **1 รายการ = 1 แถว**
 
-```text
-บันทึก  List<ReadingItem> ──toJson()──▶ List<Map> ──jsonEncode──▶ String ──setString──▶ เครื่อง
-โหลด    เครื่อง ──getString──▶ String ──jsonDecode──▶ List<Map> ──fromJson()──▶ List<ReadingItem>
-```
+งานพื้นฐานของฐานข้อมูลมี 4 อย่าง เรียกรวมว่า **CRUD** หน้านี้ใช้ครบทุกอย่าง
+
+| งาน             | คำสั่งของ `sqflite` | คำสั่ง SQL ที่เกิดขึ้นจริง                          | ใช้ตอนไหน          |
+| --------------- | ------------------- | ----------------------------------------------- | ------------------ |
+| **C**reate เพิ่ม | `db.insert(...)`    | `INSERT INTO reading_items (title, done) ...`   | กดปุ่ม +            |
+| **R**ead อ่าน   | `db.query(...)`     | `SELECT * FROM reading_items ORDER BY id`       | เปิดหน้า            |
+| **U**pdate แก้  | `db.update(...)`    | `UPDATE reading_items SET done = ? WHERE id = ?` | ติ๊กอ่านแล้ว         |
+| **D**elete ลบ   | `db.delete(...)`    | `DELETE FROM reading_items WHERE id = ?`        | กดปุ่มถังขยะ        |
 
 ### 19.1 สร้าง Model `lib/models/reading_item.dart`
 
@@ -709,21 +829,18 @@ class _HomePageState extends State<HomePage> {
 
 ```dart
 class ReadingItem {
-  ReadingItem({required this.title, this.done = false});
+  ReadingItem({required this.id, required this.title, this.done = false});
 
+  final int id; // เลขประจำแถวในฐานข้อมูล
   final String title; // ชื่อเรื่อง
   bool done; // อ่านแล้วหรือยัง (เปลี่ยนได้ จึงไม่มี final)
 
-  // แปลง object เป็น Map เพื่อเตรียมบันทึก
-  Map<String, dynamic> toJson() {
-    return {'title': title, 'done': done};
-  }
-
-  // สร้าง object จาก Map ที่อ่านกลับมา
-  factory ReadingItem.fromJson(Map<String, dynamic> json) {
+  // สร้าง object จาก Map (1 แถว) ที่อ่านได้จากฐานข้อมูล
+  factory ReadingItem.fromMap(Map<String, dynamic> map) {
     return ReadingItem(
-      title: json['title'] as String,
-      done: json['done'] as bool,
+      id: map['id'] as int,
+      title: map['title'] as String,
+      done: map['done'] == 1, // SQLite เก็บ 1/0 แปลงเป็น true/false
     );
   }
 }
@@ -736,26 +853,24 @@ class ReadingItem {
 | field เปลี่ยนได้ไหม    | ทุก field เป็น `final`        | `done` ไม่มี `final` เพราะต้องสลับอ่านแล้ว/ยังไม่อ่าน |
 | `const` constructor    | มี                            | ไม่มี (มี field ที่เปลี่ยนได้ จึงเป็น `const` ไม่ได้) |
 | ค่าเริ่มต้นของ field   | ทุกตัว `required`             | `this.done = false` ไม่ส่งมาก็ได้                  |
-| แปลงเพื่อบันทึก        | ไม่มี (ข้อมูลอยู่ในโค้ด)       | `toJson()` และ `ReadingItem.fromJson(...)`         |
+| เลขประจำแถว            | ไม่มี                         | `id` ใช้บอกฐานข้อมูลว่าจะแก้หรือลบแถวไหน            |
+| สร้างจากฐานข้อมูล      | ไม่มี (ข้อมูลอยู่ในโค้ด)       | `ReadingItem.fromMap(...)`                         |
 
 **อธิบาย**
 
-- `this.done = false` คือ field ที่มีค่าเริ่มต้น สร้างด้วย `ReadingItem(title: 'อ่านบทที่ 1')` ได้เลย `done` จะเป็น `false` ให้เอง
-- **JSON** คือรูปแบบข้อความมาตรฐานสำหรับเก็บและส่งข้อมูล หน้าตาเหมือน Map ของ Dart เช่น `{"title":"อ่านบทที่ 1","done":false}`
-- `Map<String, dynamic>` คือ Map ที่ key เป็น `String` ส่วนค่าเป็นชนิดอะไรก็ได้ (`dynamic`) เพราะ `title` เป็น `String` แต่ `done` เป็น `bool`
-- `toJson()` แปลง object เป็น Map เพื่อส่งให้ `jsonEncode` แปลงต่อเป็นข้อความ
-- `factory ReadingItem.fromJson(...)` คือ **constructor อีกแบบ** ที่สร้าง `ReadingItem` จาก Map เรียกใช้ด้วย `ReadingItem.fromJson(map)` คำว่า `factory` แปลว่า constructor นี้สร้าง object ด้วยการ `return` เอง
-- `json['title'] as String` บอก Dart ว่า "ค่านี้เป็น `String` แน่นอน" เพราะค่าที่อ่านจาก Map เป็น `dynamic`
+- `id` จำเป็นเพราะชื่อเรื่องอาจซ้ำกันได้ ถ้าสั่งลบด้วยชื่อ รายการที่ชื่อเหมือนกันจะหายไปทั้งหมด
+- `this.done = false` คือ field ที่มีค่าเริ่มต้น ถ้าไม่ส่งมา `done` จะเป็น `false` ให้เอง
+- `factory ReadingItem.fromMap(...)` คือ **constructor อีกแบบ** ที่สร้าง `ReadingItem` จาก Map เรียกใช้ด้วย `ReadingItem.fromMap(row)` คำว่า `factory` แปลว่า constructor นี้สร้าง object ด้วยการ `return` เอง
+- `Map<String, dynamic>` คือ Map ที่ key เป็น `String` ส่วนค่าเป็นชนิดอะไรก็ได้ (`dynamic`) เพราะ `title` เป็น `String` แต่ `id` เป็น `int`
+- SQLite **ไม่มีชนิด `bool`** จึงเก็บเป็นตัวเลข `1` (จริง) และ `0` (เท็จ) ตอนอ่านใช้ `map['done'] == 1` แปลงกลับเป็น `true`/`false`
 
 ### 19.2 เขียน `lib/pages/reading_list_page.dart` ใหม่
 
 **โค้ดฉบับเต็มของ** `lib/pages/reading_list_page.dart`
 
 ```dart
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../database/app_database.dart';
 import '../models/reading_item.dart';
 
 class ReadingListPage extends StatefulWidget {
@@ -768,7 +883,6 @@ class ReadingListPage extends StatefulWidget {
 class _ReadingListPageState extends State<ReadingListPage> {
   final List<ReadingItem> items = []; // ← เปลี่ยน: เริ่มจาก List ว่าง แล้วโหลดทีหลัง
   final inputController = TextEditingController();
-  final prefs = SharedPreferencesAsync();
   bool loading = true; // ← กำลังโหลดอยู่หรือไม่
 
   @override
@@ -783,54 +897,59 @@ class _ReadingListPageState extends State<ReadingListPage> {
     super.dispose();
   }
 
-  // ===== ส่วนที่เพิ่มใหม่: โหลดและบันทึก =====
+  // ===== ส่วนที่เพิ่มใหม่: อ่านทุกแถวจากฐานข้อมูล =====
   Future<void> loadItems() async {
-    final saved = await prefs.getString('reading_items');
+    final db = await AppDatabase.open();
+    final rows = await db.query('reading_items', orderBy: 'id');
     if (!mounted) return;
     setState(() {
-      if (saved == null) {
-        // เปิดครั้งแรก ยังไม่เคยบันทึก ใช้รายการตัวอย่าง
-        items.add(ReadingItem(title: 'ทบทวน Widget tree'));
-        items.add(ReadingItem(title: 'อ่านเรื่อง setState'));
-      } else {
-        final List<dynamic> data = jsonDecode(saved);
-        for (final entry in data) {
-          items.add(ReadingItem.fromJson(entry));
-        }
+      for (final row in rows) {
+        items.add(ReadingItem.fromMap(row));
       }
       loading = false;
     });
   }
-
-  Future<void> saveItems() async {
-    final data = items.map((item) => item.toJson()).toList();
-    await prefs.setString('reading_items', jsonEncode(data));
-  }
   // ==========================
 
-  void addItem() {
+  // ===== เปลี่ยน: เพิ่มลงฐานข้อมูลก่อน แล้วค่อยแสดงบนจอ =====
+  Future<void> addItem() async {
     final text = inputController.text.trim();
     if (text.isEmpty) return;
-    setState(() {
-      items.add(ReadingItem(title: text)); // ← เปลี่ยน: เพิ่มเป็น ReadingItem
-    });
     inputController.clear();
-    saveItems(); // ← เพิ่ม
+
+    final db = await AppDatabase.open();
+    final id = await db.insert('reading_items', {'title': text, 'done': 0});
+    if (!mounted) return;
+    setState(() {
+      items.add(ReadingItem(id: id, title: text));
+    });
   }
 
-  void removeItem(int index) {
+  // ===== เปลี่ยน: ลบจากจอ แล้วลบจากฐานข้อมูล =====
+  Future<void> removeItem(int index) async {
+    final item = items[index];
     setState(() {
       items.removeAt(index);
     });
-    saveItems(); // ← เพิ่ม
+
+    final db = await AppDatabase.open();
+    await db.delete('reading_items', where: 'id = ?', whereArgs: [item.id]);
   }
 
   // ===== ส่วนที่เพิ่มใหม่: สลับอ่านแล้ว/ยังไม่อ่าน =====
-  void toggleDone(int index) {
+  Future<void> toggleDone(int index) async {
+    final item = items[index];
     setState(() {
-      items[index].done = !items[index].done;
+      item.done = !item.done;
     });
-    saveItems();
+
+    final db = await AppDatabase.open();
+    await db.update(
+      'reading_items',
+      {'done': item.done ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
   }
   // ==========================
 
@@ -924,11 +1043,12 @@ class _ReadingListPageState extends State<ReadingListPage> {
 
 | จุดที่เปลี่ยน          | ก่อน (ขั้นที่ 15)                                 | หลัง (ขั้นที่ 19)                                                |
 | ---------------------- | ------------------------------------------------- | ---------------------------------------------------------------- |
-| `import`               | `material_ui` บรรทัดเดียว                         | เพิ่ม `dart:convert`, `shared_preferences`, `reading_item.dart`  |
+| `import`               | `material_ui` บรรทัดเดียว                         | เพิ่ม `app_database.dart` และ `reading_item.dart`                |
 | ชนิดของ List           | `List<String>` มีข้อมูลตัวอย่างในโค้ด             | `List<ReadingItem>` เริ่มว่าง แล้วโหลดใน `initState()`           |
-| ตัวแปรใหม่             | —                                                 | `prefs` และ `bool loading`                                       |
-| เมธอดใหม่              | —                                                 | `loadItems()`, `saveItems()`, `toggleDone()`                     |
-| เพิ่ม/ลบรายการ         | `setState` อย่างเดียว                             | `setState` แล้ว `saveItems()`                                    |
+| ตัวแปรใหม่             | —                                                 | `bool loading`                                                   |
+| เมธอดใหม่              | —                                                 | `loadItems()`, `toggleDone()`                                    |
+| เพิ่มรายการ            | `setState` อย่างเดียว                             | `db.insert` ได้ `id` แล้ว `setState`                             |
+| ลบรายการ               | `setState` อย่างเดียว                             | `setState` แล้ว `db.delete`                                      |
 | ข้อความใต้ช่องพิมพ์    | `ทั้งหมด ${items.length} รายการ`                  | `อ่านแล้ว $doneCount จาก ${items.length} รายการ`                 |
 | `leading` ของแถว       | `CircleAvatar` เลขลำดับ                           | `Checkbox` ติ๊กอ่านแล้ว                                          |
 | แตะที่แถว              | ไม่มี                                             | สลับอ่านแล้ว/ยังไม่อ่าน ขีดฆ่าและเป็นสีเทา                       |
@@ -944,10 +1064,20 @@ class _ReadingListPageState extends State<ReadingListPage> {
 ```
 
 ```dart
+  void addItem() {
+    final text = inputController.text.trim();
+    if (text.isEmpty) return;
     setState(() {
       items.add(text);
     });
     inputController.clear();
+  }
+
+  void removeItem(int index) {
+    setState(() {
+      items.removeAt(index);
+    });
+  }
 ```
 
 ```dart
@@ -966,16 +1096,32 @@ class _ReadingListPageState extends State<ReadingListPage> {
 class _ReadingListPageState extends State<ReadingListPage> {
   final List<ReadingItem> items = []; // ← เปลี่ยน
   final inputController = TextEditingController();
-  final prefs = SharedPreferencesAsync(); // ← เพิ่ม
   bool loading = true; // ← เพิ่ม
 ```
 
 ```dart
-    setState(() {
-      items.add(ReadingItem(title: text)); // ← เปลี่ยน
-    });
+  Future<void> addItem() async { // ← เปลี่ยนเป็น async
+    final text = inputController.text.trim();
+    if (text.isEmpty) return;
     inputController.clear();
-    saveItems(); // ← เพิ่ม
+
+    final db = await AppDatabase.open(); // ← เพิ่ม
+    final id = await db.insert('reading_items', {'title': text, 'done': 0}); // ← เพิ่ม
+    if (!mounted) return; // ← เพิ่ม
+    setState(() {
+      items.add(ReadingItem(id: id, title: text)); // ← เปลี่ยน
+    });
+  }
+
+  Future<void> removeItem(int index) async { // ← เปลี่ยนเป็น async
+    final item = items[index]; // ← เพิ่ม: จำไว้ก่อนลบออกจาก List
+    setState(() {
+      items.removeAt(index);
+    });
+
+    final db = await AppDatabase.open(); // ← เพิ่ม
+    await db.delete('reading_items', where: 'id = ?', whereArgs: [item.id]); // ← เพิ่ม
+  }
 ```
 
 ```dart
@@ -997,26 +1143,29 @@ class _ReadingListPageState extends State<ReadingListPage> {
 
 **อธิบาย**
 
-- `import 'dart:convert';` นำเข้า `jsonEncode` และ `jsonDecode` ซึ่งเป็นของ Dart เอง (ไม่ต้อง `pub add`) นิยมเขียน `import 'dart:...'` ไว้บนสุดแล้วเว้น 1 บรรทัด
-- `jsonEncode(data)` แปลง List/Map เป็นข้อความ JSON ส่วน `jsonDecode(saved)` แปลงข้อความ JSON กลับเป็น List/Map
-- `items.map((item) => item.toJson()).toList()` คือ "เอาทุก `item` ใน `items` ไปแปลงด้วย `toJson()` แล้วรวมเป็น List ใหม่"
-- `for (final entry in data) { ... }` วนทีละรายการใน `data` แล้วสร้าง `ReadingItem` เพิ่มเข้า `items`
-- `items.where((item) => item.done)` คัดเฉพาะรายการที่ `done` เป็น `true` แล้ว `.length` นับจำนวน
-- `items[index].done = !items[index].done;` แก้ field ใน object ได้โดยตรง เพราะ `done` ไม่มี `final`
-- ทุกครั้งที่ข้อมูลเปลี่ยน (เพิ่ม ลบ สลับ) ต้องเรียก `saveItems()` บันทึกทั้ง List ใหม่
+- `db.query('reading_items', orderBy: 'id')` อ่านทุกแถว เรียงตาม `id` จากน้อยไปมาก (เรื่องที่เพิ่มก่อนอยู่บน)
+- `for (final row in rows) { ... }` วนทีละแถว แล้วสร้าง `ReadingItem` เพิ่มเข้า `items`
+- `db.insert(...)` คืนค่าเป็น `id` ที่ฐานข้อมูลออกให้ เราต้องเก็บไว้ใน `ReadingItem` เพื่อใช้แก้หรือลบแถวนี้ภายหลัง จึงต้อง `await` ให้ได้ `id` ก่อนแล้วค่อย `setState`
+- `where: 'id = ?', whereArgs: [item.id]` คือ "เฉพาะแถวที่ `id` ตรงกับค่านี้" ค่าใน `whereArgs` จะไปแทนที่ `?`
+- **ห้ามลืม `where`** ใน `update` และ `delete` ถ้าไม่ใส่จะแก้หรือลบ **ทุกแถว** ในตาราง
+- อย่าต่อค่าลงในข้อความเอง เช่น `where: "title = '$text'"` เพราะถ้าผู้ใช้พิมพ์เครื่องหมาย `'` คำสั่งจะพัง และเปิดช่องให้แทรกคำสั่ง SQL เข้ามาได้ (เรียกว่า **SQL injection**) ใช้ `?` กับ `whereArgs` เสมอ
+- `item.done ? 1 : 0` แปลง `bool` เป็นตัวเลขก่อนบันทึก (กลับด้านกับใน `fromMap`)
+- `item.done = !item.done;` แก้ field ใน object ได้โดยตรง เพราะ `done` ไม่มี `final`
+- แก้ทีละแถวแบบนี้ ฐานข้อมูลเขียนเฉพาะแถวที่เปลี่ยน ไม่ต้องบันทึกทั้ง List ใหม่ทุกครั้ง
+- `items.where((item) => item.done)` คัดเฉพาะรายการที่ `done` เป็น `true` แล้ว `.length` นับจำนวน (เป็น `where` ของ List คนละตัวกับ `where:` ของฐานข้อมูล)
 - `Checkbox` คือช่องติ๊ก `value` บอกว่าติ๊กอยู่หรือไม่ `onChanged` ทำงานเมื่อกด
 - `CircularProgressIndicator` คือวงกลมหมุนบอกว่า "กำลังโหลด" ใช้ `loading ? A : B` เลือกว่าจะแสดงวงกลมหรือเนื้อหา
-- `final item = items[index];` ใช้แบบเดียวกับขั้นที่ 16
+- รายการตัวอย่าง 2 รายการมาจาก `onCreate` ในขั้นที่ 18 ซึ่งทำงานครั้งเดียว ถ้าลบทิ้งแล้วเปิดแอปใหม่จะไม่กลับมาอีก
 
-**ลองดู:** เพิ่มรายการ 2–3 อย่าง ติ๊กอ่านแล้ว 1 อย่าง แล้วกด `R` ทุกอย่างยังอยู่ครบ (สัปดาห์ที่ 3 หายหมด)
+**ลองดู:** เพิ่มรายการ 2–3 อย่าง ติ๊กอ่านแล้ว 1 อย่าง ลบ 1 อย่าง แล้วกด `R` ทุกอย่างยังอยู่ตามที่แก้ไว้ (สัปดาห์ที่ 3 หายหมด)
 
-**ลองดู:** ใน Chrome `F12` > **Application** > **Local Storage** ดูค่าของ `flutter.reading_items` จะเห็นข้อความ JSON เช่น `[{"title":"ทบทวน Widget tree","done":true}, ...]`
+**ลองดู:** เปลี่ยน `orderBy: 'id'` เป็น `orderBy: 'done, id'` แล้วกด `R` เรื่องที่ยังไม่อ่านจะขึ้นก่อน โดยไม่ต้องเขียนโค้ดเรียงลำดับเอง
 
 ## ขั้นที่ 20: เพื่อนร่วมชั้นจากอินเทอร์เน็ต (มินิโปรเจกต์สัปดาห์ที่ 4)
 
-รวมทุกอย่างที่เรียนในสัปดาห์นี้: Model + `fromJson` + `async`/`await` + `jsonDecode` สร้างหน้า "เพื่อนร่วมชั้น" ที่ **ดึงรายชื่อจากอินเทอร์เน็ต** โดยใช้ข้อมูลทดลองจาก [JSONPlaceholder](https://jsonplaceholder.typicode.com/users) (เว็บที่ให้ข้อมูลปลอมไว้ฝึกเขียนโปรแกรม รายชื่อเป็นภาษาอังกฤษ)
+รวมทุกอย่างที่เรียนในสัปดาห์นี้: Model + `factory` constructor + `async`/`await` แล้วเพิ่มเรื่องใหม่คือ **JSON** กับ `http` สร้างหน้า "เพื่อนร่วมชั้น" ที่ **ดึงรายชื่อจากอินเทอร์เน็ต** โดยใช้ข้อมูลทดลองจาก [JSONPlaceholder](https://jsonplaceholder.typicode.com/users) (เว็บที่ให้ข้อมูลปลอมไว้ฝึกเขียนโปรแกรม รายชื่อเป็นภาษาอังกฤษ)
 
-ลองเปิด <https://jsonplaceholder.typicode.com/users> ในเบราว์เซอร์ก่อน จะเห็นข้อมูล JSON แบบนี้ (ย่อไว้)
+ลองเปิด <https://jsonplaceholder.typicode.com/users> ในเบราว์เซอร์ก่อน จะเห็นข้อมูลแบบนี้ (ย่อไว้) รูปแบบนี้เรียกว่า **JSON** เป็นข้อความมาตรฐานสำหรับส่งข้อมูลระหว่างเว็บกับแอป หน้าตาเหมือน List และ Map ของ Dart
 
 ```json
 [
@@ -1034,6 +1183,8 @@ class _ReadingListPageState extends State<ReadingListPage> {
 
 ```text
 lib/
+├── database/
+│   └── app_database.dart
 ├── models/
 │   ├── friend.dart              ← ไฟล์ใหม่
 │   ├── reading_item.dart
@@ -1084,7 +1235,8 @@ class Friend {
 - เลือกเก็บเฉพาะ field ที่จะใช้ ข้อมูลจริงมีมากกว่านี้ (เช่น `id`, `website`, `company`) แต่ไม่ต้องใส่ใน Model ทั้งหมด
 - ชื่อ key ใน `json['...']` ต้องสะกดตรงกับข้อมูลจริงทุกตัวอักษร (`'name'` ไม่ใช่ `'Name'`)
 - `json['address']['city']` อ่านค่าที่ซ้อนอยู่ข้างใน คือ "เข้าไปใน `address` แล้วเอา `city`"
-- Model นี้มีแค่ `fromJson` ไม่มี `toJson` เพราะเราแค่อ่านข้อมูลจากเน็ต ไม่ได้บันทึก
+- `fromJson` เขียนแบบเดียวกับ `fromMap` ในขั้นที่ 19 ต่างกันแค่ชื่อ เพราะ Map ตัวนี้มาจาก JSON ไม่ได้มาจากฐานข้อมูล
+- Model นี้ไม่มี `id` เพราะเราแค่อ่านข้อมูลมาแสดง ไม่ได้แก้หรือลบ
 
 ### 20.2 สร้างหน้าใหม่ `lib/pages/friends_page.dart`
 
@@ -1210,20 +1362,22 @@ class _FriendsPageState extends State<FriendsPage> {
 
 | จุดที่ต่าง         | `reading_list_page.dart`                     | `friends_page.dart`                                      |
 | ------------------ | -------------------------------------------- | -------------------------------------------------------- |
-| ข้อมูลมาจาก        | ในเครื่อง (`prefs.getString`)                | อินเทอร์เน็ต (`http.get`)                                |
-| แปลงข้อความเป็น List | `jsonDecode(saved)`                          | `jsonDecode(response.body)`                              |
-| สร้าง object       | `ReadingItem.fromJson(entry)`                | `Friend.fromJson(entry)`                                 |
+| ข้อมูลมาจาก        | ฐานข้อมูลในเครื่อง (`db.query`)              | อินเทอร์เน็ต (`http.get`)                                |
+| ได้ข้อมูลเป็น      | List ของ Map ใช้ได้ทันที                     | ข้อความ JSON ต้องแปลงด้วย `jsonDecode(response.body)`    |
+| สร้าง object       | `ReadingItem.fromMap(row)`                   | `Friend.fromJson(entry)`                                 |
 | ระหว่างโหลด        | ตัวแปร `bool loading` + `setState` เอง       | `FutureBuilder` จัดการให้ (`ConnectionState.waiting`)    |
 | ตอนเกิดข้อผิดพลาด  | ไม่มี (อ่านในเครื่องแทบไม่พลาด)              | แสดงไอคอน ข้อความ และปุ่ม "ลองใหม่"                      |
 | แก้ไขข้อมูล        | เพิ่ม/ลบ/ติ๊กได้                             | อ่านอย่างเดียว                                           |
 
 **อธิบาย**
 
+- `import 'dart:convert';` นำเข้า `jsonDecode` ซึ่งเป็นของ Dart เอง (ไม่ต้อง `pub add`) นิยมเขียน `import 'dart:...'` ไว้บนสุดแล้วเว้น 1 บรรทัด
 - `import 'package:http/http.dart' as http;` ตั้งชื่อเล่นให้แพ็กเกจว่า `http` เวลาเรียกต้องขึ้นต้นด้วย `http.` เช่น `http.get(...)` ทำให้รู้ชัดว่าคำสั่งนี้มาจากแพ็กเกจไหน
 - `Uri.parse('https://...')` แปลงข้อความเป็นที่อยู่เว็บ (URL) ที่ `http.get` ใช้ได้
 - `await http.get(url)` ส่งคำขอไปที่เว็บแล้วรอผลตอบกลับ (`response`)
   - `response.statusCode` คือรหัสผลลัพธ์ `200` = สำเร็จ, `404` = ไม่พบ, `500` = เซิร์ฟเวอร์มีปัญหา
   - `response.body` คือเนื้อหาที่ได้ (ข้อความ JSON)
+- `jsonDecode(response.body)` แปลงข้อความ JSON เป็น List/Map ของ Dart แล้ววน `for` สร้าง `Friend` ทีละคน แบบเดียวกับ `loadItems()` ในขั้นที่ 19
 - `throw Exception('...')` คือ "โยนข้อผิดพลาด" หยุดเมธอดทันทีแล้วส่งข้อผิดพลาดออกไป `FutureBuilder` จะรับไปแสดงเป็น `snapshot.error`
 - `Future<List<Friend>>` คือ "ในอนาคตจะได้ List ของ `Friend`"
 - **`FutureBuilder`** รับ `future` แล้วเรียก `builder` ใหม่ทุกครั้งที่สถานะเปลี่ยน `snapshot` บอกสถานะปัจจุบัน
@@ -1241,7 +1395,8 @@ class _FriendsPageState extends State<FriendsPage> {
 
 ```dart
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+import '../database/app_database.dart';
 import 'edit_profile_page.dart';
 import 'friends_page.dart'; // ← เพิ่มบรรทัดนี้
 import 'image_page.dart';
@@ -1260,7 +1415,6 @@ class _HomePageState extends State<HomePage> {
   bool showContact = true;
   String name = 'สมชาย ใจดี';
   String major = 'นักศึกษาชั้นปีที่ 2 สาขาวิทยาการคอมพิวเตอร์';
-  final prefs = SharedPreferencesAsync();
 
   @override
   void initState() {
@@ -1269,21 +1423,24 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> loadProfile() async {
-    final savedName = await prefs.getString('name');
-    final savedMajor = await prefs.getString('major');
-    final savedLikes = await prefs.getInt('likes');
+    final db = await AppDatabase.open();
+    final rows = await db.query('profile');
+    if (rows.isEmpty) return;
     if (!mounted) return;
     setState(() {
-      name = savedName ?? name;
-      major = savedMajor ?? major;
-      likes = savedLikes ?? likes;
+      name = rows.first['name'] as String;
+      major = rows.first['major'] as String;
+      likes = rows.first['likes'] as int;
     });
   }
 
   Future<void> saveProfile() async {
-    await prefs.setString('name', name);
-    await prefs.setString('major', major);
-    await prefs.setInt('likes', likes);
+    final db = await AppDatabase.open();
+    await db.insert(
+      'profile',
+      {'id': 1, 'name': name, 'major': major, 'likes': likes},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   @override
@@ -1497,7 +1654,7 @@ class _HomePageState extends State<HomePage> {
 
 | จุดที่เปลี่ยน     | ก่อน (ขั้นที่ 18)                                   | หลัง (ขั้นที่ 20)                    |
 | ----------------- | --------------------------------------------------- | ------------------------------------ |
-| `import`          | `material_ui`, `shared_preferences` + 4 หน้า        | เพิ่ม `import 'friends_page.dart';`  |
+| `import`          | `material_ui`, `sqflite`, `app_database` + 4 หน้า   | เพิ่ม `import 'friends_page.dart';`  |
 | จำนวนปุ่มท้ายหน้า | 3 ปุ่ม                                              | 4 ปุ่ม (+ เพื่อนร่วมชั้น)            |
 | ปุ่มใหม่ไปหน้า    | —                                                   | `FriendsPage` ไอคอน `Icons.people`   |
 | ส่วนอื่นทั้งหมด   | state, โหลด/บันทึก, ปุ่มดินสอ, ถูกใจ, แสดง/ซ่อนกล่อง | เหมือนเดิม                           |
@@ -1550,26 +1707,31 @@ class _HomePageState extends State<HomePage> {
 myapp/
 ├── lib/
 │   ├── main.dart                    ← ตั้งค่าแอป ชี้ไปที่ HomePage (ไม่ได้แก้)
+│   ├── database/                    ← ใหม่
+│   │   └── app_database.dart        ← เปิดฐานข้อมูล SQLite และสร้างตาราง
 │   ├── models/                      ← ใหม่: class เก็บข้อมูล
 │   │   ├── subject.dart             ← วิชา (รหัส ชื่อ หน่วยกิต)
-│   │   ├── reading_item.dart        ← เรื่องที่ต้องอ่าน (ชื่อ อ่านแล้วหรือยัง) + toJson/fromJson
+│   │   ├── reading_item.dart        ← เรื่องที่ต้องอ่าน (id ชื่อ อ่านแล้วหรือยัง) + fromMap
 │   │   └── friend.dart              ← เพื่อน (ชื่อ อีเมล โทรศัพท์ เมือง) + fromJson
 │   └── pages/
-│       ├── home_page.dart           ← โปรไฟล์ บันทึกถาวร + ปุ่ม 4 ปุ่ม
+│       ├── home_page.dart           ← โปรไฟล์ บันทึกลง SQLite + ปุ่ม 4 ปุ่ม
 │       ├── edit_profile_page.dart   ← ฟอร์มแก้ไข ตรวจข้อมูลก่อนบันทึก
 │       ├── image_page.dart          ← รูปที่ชอบ 3 รูป (ไม่ได้แก้)
 │       ├── list_page.dart           ← รายการวิชา (List<Subject>)
 │       ├── subject_detail_page.dart ← รายละเอียดวิชา (รับ Subject)
-│       ├── reading_list_page.dart   ← รายการที่ต้องอ่าน บันทึกถาวร ติ๊กอ่านแล้วได้
+│       ├── reading_list_page.dart   ← รายการที่ต้องอ่าน บันทึกลง SQLite ติ๊กอ่านแล้วได้
 │       └── friends_page.dart        ← เพื่อนร่วมชั้นจากอินเทอร์เน็ต (ใหม่)
-└── pubspec.yaml                     ← เพิ่ม shared_preferences และ http
+├── web/
+│   ├── sqlite3.wasm                 ← ตัว SQLite สำหรับ Chrome (คำสั่ง setup สร้างให้)
+│   └── sqflite_sw.js                ← ตัวช่วยรัน SQLite บน Chrome (คำสั่ง setup สร้างให้)
+└── pubspec.yaml                     ← เพิ่ม sqflite, sqflite_common_ffi_web และ http
 ```
 
 ```text
-HomePage ──push(name, major)──▶ EditProfilePage ──pop({name, major})──▶ HomePage ──▶ บันทึกลงเครื่อง
+HomePage ──push(name, major)──▶ EditProfilePage ──pop({name, major})──▶ HomePage ◀──โหลด/บันทึก──▶ SQLite (ตาราง profile)
 HomePage ──push──▶ ImagePage
 HomePage ──push──▶ ListPage ──push(Subject)──▶ SubjectDetailPage
-HomePage ──push──▶ ReadingListPage ◀──โหลด/บันทึก──▶ เครื่อง (shared_preferences)
+HomePage ──push──▶ ReadingListPage ◀──โหลด/บันทึก──▶ SQLite (ตาราง reading_items)
 HomePage ──push──▶ FriendsPage ◀──http.get── jsonplaceholder.typicode.com
 ```
 
@@ -1577,26 +1739,29 @@ HomePage ──push──▶ FriendsPage ◀──http.get── jsonplaceholder
 
 | หัวข้อ                | ต้นสัปดาห์ (ขั้นที่ 15)              | ท้ายสัปดาห์ (ขั้นที่ 20)                                    |
 | --------------------- | ------------------------------------ | ----------------------------------------------------------- |
-| จำนวนไฟล์ใน `lib/`    | 7                                    | 11 (เพิ่ม `models/` 3 ไฟล์ และ `friends_page.dart`)         |
+| จำนวนไฟล์ใน `lib/`    | 7                                    | 12 (เพิ่ม `models/` 3 ไฟล์ `app_database.dart` และ `friends_page.dart`) |
 | จำนวนหน้า             | 6                                    | 7                                                           |
-| แพ็กเกจที่ติดตั้งเพิ่ม | ไม่มี                                | `shared_preferences`, `http`                                |
+| แพ็กเกจที่ติดตั้งเพิ่ม | ไม่มี                                | `sqflite`, `sqflite_common_ffi_web`, `http`                 |
 | รูปแบบข้อมูล          | `String` แยกกัน, `List<String>`      | Model: `Subject`, `ReadingItem`, `Friend`                   |
 | ตรวจข้อมูลที่พิมพ์    | ไม่มี                                | `Form` + `validator`                                        |
-| กด `R` / ปิดแอป       | ข้อมูลที่แก้และเพิ่มหายหมด           | โปรไฟล์และรายการที่ต้องอ่านยังอยู่                          |
+| กด `R` / ปิดแอป       | ข้อมูลที่แก้และเพิ่มหายหมด           | โปรไฟล์และรายการที่ต้องอ่านยังอยู่ ในฐานข้อมูล SQLite        |
 | ข้อมูลจากอินเทอร์เน็ต | มีแค่รูป (`NetworkImage`)            | ดึงข้อมูล JSON ด้วย `http.get` + `FutureBuilder`            |
 
 ## ปัญหาที่เจอบ่อย
 
 | อาการ                                                                  | สาเหตุ                                                         | วิธีแก้                                                                         |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Target of URI doesn't exist: 'package:shared_preferences/...'`        | ยังไม่ได้ติดตั้งแพ็กเกจ                                        | รัน `flutter pub add shared_preferences` (หรือ `http`) ในโฟลเดอร์ `myapp`       |
+| `Target of URI doesn't exist: 'package:sqflite/...'`                   | ยังไม่ได้ติดตั้งแพ็กเกจ                                        | รัน `flutter pub add sqflite sqflite_common_ffi_web` (หรือ `http`) ในโฟลเดอร์ `myapp` |
+| หน้ารายการที่ต้องอ่านหมุนค้าง และมี `error occurred while initializing the web worker` | ไม่มีไฟล์ `sqlite3.wasm` และ `sqflite_sw.js` ในโฟลเดอร์ `web` | รัน `dart run sqflite_common_ffi_web:setup` แล้วหยุดแอปและรันใหม่                |
+| `databaseFactory not initialized`                                      | รันเป็นแอป Windows หรือลืม `if (kIsWeb) { ... }` ใน `app_database.dart` | รันบน Chrome และตรวจโค้ดขั้นที่ 18.2                                              |
+| `no such table` หรือ `no such column`                                  | สะกดชื่อไม่ตรงกับ `CREATE TABLE` หรือแก้ตารางหลังสร้างฐานข้อมูลไปแล้ว | ตรวจตัวสะกด แล้วเปลี่ยนชื่อไฟล์เป็น `'myapp2.db'` เพื่อสร้างใหม่ (ขั้นที่ 18.2)     |
 | `MissingPluginException`                                               | ติดตั้งแพ็กเกจแล้วใช้ Hot Reload/Hot Restart                   | หยุดแอปแล้วรันใหม่ทั้งหมด                                                       |
 | `Target of URI doesn't exist: '../models/subject.dart'`                | เส้นทางผิด หรือสร้างโฟลเดอร์ `models` ไว้นอก `lib`             | ตรวจว่าไฟล์อยู่ที่ `lib/models/subject.dart`                                    |
 | กดบันทึกแล้วไม่มีข้อความสีแดงทั้งที่ช่องว่าง                           | ใช้ `TextField` แทน `TextFormField` หรือไม่ได้ครอบด้วย `Form`  | เปลี่ยนเป็น `TextFormField` และครอบ `Column` ด้วย `Form(key: formKey, ...)`     |
 | `Null check operator used on a null value` ตอนกดบันทึก                 | ลืมใส่ `key: formKey` ให้ `Form`                               | เพิ่ม `key: formKey,` ใน `Form`                                                 |
-| ปิดแอปแล้วรันใหม่ ข้อมูลหาย (Chrome)                                   | Flutter สุ่มพอร์ตใหม่ Chrome จึงมองเป็นคนละเว็บ                | รันด้วย `--web-port 8080` (ขั้นที่ 18.3)                                        |
+| ปิดแอปแล้วรันใหม่ ข้อมูลหาย (Chrome)                                   | Flutter สุ่มพอร์ตใหม่ Chrome จึงมองเป็นคนละเว็บ                | รันด้วย `--web-port 8080` (ขั้นที่ 18.4)                                        |
 | `setState() called after dispose()`                                    | เรียก `setState` หลัง `await` ตอนหน้าถูกปิดไปแล้ว              | เพิ่ม `if (!mounted) return;` ก่อน `setState`                                   |
-| `type 'Null' is not a subtype of type 'String'`                        | ชื่อ key ใน `fromJson` สะกดไม่ตรงกับข้อมูลจริง                 | เปิด URL ในเบราว์เซอร์ แล้วตรวจชื่อ key (ตัวพิมพ์เล็ก/ใหญ่ต้องตรงกัน)           |
+| `type 'Null' is not a subtype of type 'String'`                        | ชื่อ key ใน `fromJson` หรือ `fromMap` สะกดไม่ตรงกับข้อมูลจริง    | เทียบชื่อ key กับ JSON ในเบราว์เซอร์ หรือกับชื่อคอลัมน์ใน `CREATE TABLE`           |
 | `ClientException: Failed to fetch` หรือ `SocketException`              | ไม่มีอินเทอร์เน็ต หรือ URL ผิด                                 | ตรวจเน็ต และลองเปิด URL ในเบราว์เซอร์                                           |
 | หน้าเพื่อนร่วมชั้นโหลดใหม่ตลอด วงกลมหมุนไม่หยุด                         | เขียน `future: fetchFriends()` ไว้ใน `build()`                 | สร้าง Future ใน `initState()` เก็บไว้ในตัวแปร แล้วใช้ `future: futureFriends`   |
 | แอป macOS โหลดข้อมูลจากเน็ตไม่ได้ (Chrome ได้)                         | macOS ต้องขออนุญาตใช้เน็ตก่อน                                  | เพิ่ม `com.apple.security.network.client` เป็น `true` ใน `macos/Runner/*.entitlements` |
@@ -1607,7 +1772,7 @@ HomePage ──push──▶ FriendsPage ◀──http.get── jsonplaceholder
 
 - [ ] **หน่วยกิตรวม:** ใน `list_page.dart` แสดงหน่วยกิตรวมของทุกวิชาบน `AppBar` เช่น "วิชาที่เรียน (17 หน่วยกิต)" คำใบ้: ใช้ `for` วนบวก `subject.credits`
 - [ ] **ต้องมีนามสกุล:** ใน `edit_profile_page.dart` เพิ่มเงื่อนไขใน `validator` ของช่องชื่อ ถ้าไม่มีเว้นวรรค (มีแค่ชื่อ ไม่มีนามสกุล) ให้แสดง "กรุณากรอกทั้งชื่อและนามสกุล" คำใบ้: `value.contains(' ')`
-- [ ] **คืนค่าเริ่มต้น:** ใน `home_page.dart` เพิ่มปุ่มบน `AppBar` (ต่อจากปุ่มดินสอ) กดแล้วลบข้อมูลโปรไฟล์ที่บันทึกไว้ และกลับเป็นชื่อ ชั้นปี และจำนวนถูกใจเริ่มต้น คำใบ้: `prefs.remove('name')`
+- [ ] **คืนค่าเริ่มต้น:** ใน `home_page.dart` เพิ่มปุ่มบน `AppBar` (ต่อจากปุ่มดินสอ) กดแล้วลบข้อมูลโปรไฟล์ที่บันทึกไว้ และกลับเป็นชื่อ ชั้นปี และจำนวนถูกใจเริ่มต้น คำใบ้: `db.delete('profile')`
 - [ ] **หน้ารายละเอียดเพื่อน:** สร้าง `friend_detail_page.dart` (โครงเหมือน `subject_detail_page.dart`) รับ `Friend` แล้วแสดงชื่อ อีเมล โทรศัพท์ และเมือง จากนั้นทำให้แตะที่เพื่อนใน `friends_page.dart` แล้วเปิดหน้านี้
 - [ ] **ท้าทาย:** ใน `friends_page.dart` เพิ่มช่องค้นหาด้านบน พิมพ์แล้วแสดงเฉพาะเพื่อนที่ชื่อมีคำที่พิมพ์ (ไม่สนตัวพิมพ์เล็ก/ใหญ่) โดย **ไม่โหลดจากเน็ตใหม่** ทุกครั้งที่พิมพ์ คำใบ้: เก็บคำค้นใน state แล้วใช้ `where` กับ `toLowerCase()`
 
@@ -1615,10 +1780,11 @@ HomePage ──push──▶ FriendsPage ◀──http.get── jsonplaceholder
 
 1. ทำไมการเก็บวิชาเป็น `List<Subject>` ดีกว่าเก็บ `List<String>` แยก 3 ตัว (ชื่อ รหัส หน่วยกิต)
 2. `validator` คืนค่าอะไรเมื่อข้อมูลผ่าน และอะไรเมื่อไม่ผ่าน
-3. ทำไมต้องหยุดแอปแล้วรันใหม่หลัง `flutter pub add shared_preferences`
-4. `shared_preferences` เก็บ `List<ReadingItem>` ตรง ๆ ไม่ได้ เราแก้ปัญหานี้อย่างไร
-5. `Future`, `async` และ `await` คืออะไร และทำไมการอ่านข้อมูลในเครื่องหรือจากเน็ตต้องใช้
-6. ทำไมต้องสร้าง Future ใน `initState()` แทนการเขียน `future: fetchFriends()` ใน `build()`
+3. `onCreate` ทำงานตอนไหน และถ้าแก้ `CREATE TABLE` หลังจากเคยรันแอปแล้ว ทำไมตารางไม่เปลี่ยน
+4. SQLite เก็บ `ReadingItem` ตรง ๆ ไม่ได้ และไม่มีชนิด `bool` เราแก้ปัญหานี้อย่างไร
+5. ทำไมแต่ละแถวต้องมี `id` และถ้าลืม `where` ใน `db.delete` จะเกิดอะไรขึ้น
+6. `Future`, `async` และ `await` คืออะไร และทำไมการอ่านข้อมูลในเครื่องหรือจากเน็ตต้องใช้
+7. ทำไมต้องสร้าง Future ใน `initState()` แทนการเขียน `future: fetchFriends()` ใน `build()`
 
 ## เฉลยแบบฝึกหัดสัปดาห์ที่ 4
 
@@ -1705,9 +1871,9 @@ HomePage ──push──▶ FriendsPage ◀──http.get── jsonplaceholder
             icon: const Icon(Icons.restart_alt),
             tooltip: 'คืนค่าเริ่มต้น',
             onPressed: () async {
-              await prefs.remove('name');
-              await prefs.remove('major');
-              await prefs.remove('likes');
+              final db = await AppDatabase.open();
+              await db.delete('profile');
+              if (!mounted) return;
               setState(() {
                 name = 'สมชาย ใจดี';
                 major = 'นักศึกษาชั้นปีที่ 2 สาขาวิทยาการคอมพิวเตอร์';
@@ -1720,8 +1886,8 @@ HomePage ──push──▶ FriendsPage ◀──http.get── jsonplaceholder
 
 **อธิบาย**
 
-- `prefs.remove('name')` ลบข้อมูลของ key นั้นออกจากเครื่อง ครั้งหน้าที่เปิดแอป `getString('name')` จะได้ `null` และใช้ค่าเริ่มต้น
-- ไม่ใช้ `prefs.clear()` เพราะจะลบรายการที่ต้องอ่าน (`reading_items`) ไปด้วย
+- `db.delete('profile')` ไม่มี `where` จึงลบทุกแถวในตาราง `profile` ซึ่งเป็นสิ่งที่ต้องการในข้อนี้ (มีแค่แถวเดียว) ครั้งหน้าที่เปิดแอป `rows.isEmpty` จะเป็น `true` และใช้ค่าเริ่มต้น
+- รายการที่ต้องอ่านไม่หาย เพราะอยู่คนละตาราง (`reading_items`)
 - ต้องตั้งค่าใน `setState` ด้วย หน้าจอจึงเปลี่ยนทันที ไม่ต้องรอเปิดแอปใหม่
 
 **ทำเพิ่ม (ไม่บังคับ):** ชื่อและชั้นปีเริ่มต้นเขียนซ้ำ 2 ที่ ให้ประกาศค่าคงที่ไว้บนสุดของไฟล์ (นอก class) เช่น `const defaultName = 'สมชาย ใจดี';` แล้วใช้ `defaultName` ทั้งสองที่ ถ้าจะเปลี่ยนชื่อเริ่มต้นจะได้แก้ที่เดียว
@@ -1891,10 +2057,11 @@ class _FriendsPageState extends State<FriendsPage> {
 
 1. ข้อมูลของวิชาหนึ่งอยู่ด้วยกันใน object เดียว ไม่ต้องคอยให้ List 3 ตัวเรียงตรงกัน (ลบหรือเพิ่มทีเดียวครบทุกค่า) ส่งไปหน้าอื่นได้ทั้งก้อน และ Dart ช่วยตรวจชนิดข้อมูลของแต่ละ field ให้ เช่น `credits` ต้องเป็น `int`
 2. ผ่านคืน `null` ไม่ผ่านคืนข้อความ (`String`) ที่จะแสดงเป็นสีแดงใต้ช่อง `formKey.currentState!.validate()` จะได้ `true` ก็ต่อเมื่อทุก `validator` ในฟอร์มคืน `null`
-3. `shared_preferences` เป็น plugin ที่มีโค้ดฝั่งระบบ (Android, iOS, เว็บ ฯลฯ) ซึ่งต้องคอมไพล์ใส่แอปตอนเริ่มรัน Hot Reload/Hot Restart อัปเดตแค่โค้ด Dart จึงไม่มีโค้ดส่วนนั้นและเกิด `MissingPluginException`
-4. แปลงเป็นข้อความก่อน: แต่ละ object แปลงเป็น Map ด้วย `toJson()` แล้วแปลงทั้ง List เป็นข้อความ JSON ด้วย `jsonEncode` จึงบันทึกด้วย `setString` ได้ ตอนโหลดทำย้อนกลับ: `getString` → `jsonDecode` → `ReadingItem.fromJson`
-5. `Future` คือค่าที่จะได้ในอนาคต `await` คือรอให้ได้ค่านั้นก่อนแล้วค่อยทำบรรทัดถัดไป และฟังก์ชันที่ใช้ `await` ต้องเป็น `async` การอ่านข้อมูลในเครื่องหรือจากเน็ตใช้เวลา ถ้าให้แอปหยุดรอเฉย ๆ หน้าจอจะค้าง การใช้ `Future` ทำให้แอปยังตอบสนองได้ระหว่างรอ
-6. `build()` ถูกเรียกใหม่ทุกครั้งที่หน้าจอต้องวาดใหม่ (เช่น `setState`, หมุนจอ) ถ้าสร้าง Future ใน `build()` จะส่งคำขอไปเว็บใหม่ทุกครั้ง เปลืองเน็ตและวงกลมหมุนไม่หยุด `initState()` ทำงานครั้งเดียวตอนเปิดหน้า จึงโหลดครั้งเดียว และจะโหลดใหม่เฉพาะตอนที่เราสั่ง (`reload()`)
+3. ทำงานครั้งเดียวตอนที่ในเครื่องยังไม่มีฐานข้อมูลนั้น ถ้าเคยรันแล้วฐานข้อมูลมีอยู่แล้ว `onCreate` จึงไม่ทำงานอีกและตารางยังเป็นแบบเดิม ระหว่างฝึกให้เปลี่ยนชื่อไฟล์ฐานข้อมูล ส่วนแอปจริงให้เพิ่มเลข `version` แล้วเขียน `onUpgrade`
+4. เก็บ 1 รายการเป็น 1 แถว แต่ละ field เป็น 1 คอลัมน์ ตอนบันทึกส่งเป็น Map และแปลง `done` เป็น `1` หรือ `0` ตอนโหลดทำย้อนกลับ: `db.query` ได้ List ของ Map แล้วใช้ `ReadingItem.fromMap` สร้าง object โดยแปลงด้วย `map['done'] == 1`
+5. `id` ใช้ระบุว่าจะแก้หรือลบแถวไหน เพราะชื่อเรื่องอาจซ้ำกันได้ ถ้าลืม `where` ใน `db.delete` ข้อมูล **ทุกแถว** ในตารางจะถูกลบ
+6. `Future` คือค่าที่จะได้ในอนาคต `await` คือรอให้ได้ค่านั้นก่อนแล้วค่อยทำบรรทัดถัดไป และฟังก์ชันที่ใช้ `await` ต้องเป็น `async` การอ่านข้อมูลในเครื่องหรือจากเน็ตใช้เวลา ถ้าให้แอปหยุดรอเฉย ๆ หน้าจอจะค้าง การใช้ `Future` ทำให้แอปยังตอบสนองได้ระหว่างรอ
+7. `build()` ถูกเรียกใหม่ทุกครั้งที่หน้าจอต้องวาดใหม่ (เช่น `setState`, หมุนจอ) ถ้าสร้าง Future ใน `build()` จะส่งคำขอไปเว็บใหม่ทุกครั้ง เปลืองเน็ตและวงกลมหมุนไม่หยุด `initState()` ทำงานครั้งเดียวตอนเปิดหน้า จึงโหลดครั้งเดียว และจะโหลดใหม่เฉพาะตอนที่เราสั่ง (`reload()`)
 
 ## สรุป 4 สัปดาห์
 
@@ -1903,6 +2070,6 @@ class _FriendsPageState extends State<FriendsPage> {
 | 1       | สร้างหน้าจอด้วย Widget: `Scaffold`, `Text`, `Column`                        |
 | 2       | จัดวาง ใส่รูป แยกไฟล์ และเปลี่ยนหน้าด้วย `Navigator`                        |
 | 3       | ทำให้หน้าจอตอบสนองด้วย `StatefulWidget` + `setState` และส่งข้อมูลระหว่างหน้า |
-| 4       | จัดข้อมูลเป็น Model ตรวจฟอร์ม บันทึกข้อมูลถาวร และดึงข้อมูลจากอินเทอร์เน็ต  |
+| 4       | จัดข้อมูลเป็น Model ตรวจฟอร์ม บันทึกลงฐานข้อมูล SQLite และดึงข้อมูลจากอินเทอร์เน็ต |
 
 ตอนนี้แอปโปรไฟล์ของเรามีครบทุกส่วนพื้นฐานของแอปจริงแล้ว ขั้นต่อไปที่น่าศึกษา เช่น เมนูด้านล่าง (`NavigationBar`) ธีมและโหมดมืด การแชร์ข้อมูลระหว่างหลายหน้าด้วย state management (เช่น `provider`) และการเก็บข้อมูลบนฐานข้อมูลออนไลน์
