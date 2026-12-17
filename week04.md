@@ -5,7 +5,7 @@
 | ขั้น | หัวข้อ                             | สิ่งที่ได้เรียน                                                                        |
 | ---- | ---------------------------------- | -------------------------------------------------------------------------------------- |
 | 16   | เก็บข้อมูลวิชาเป็น class (Model)   | `class`, field, constructor, โฟลเดอร์ `lib/models/`, `import '../...'`                 |
-| 17   | ฟอร์มที่ตรวจข้อมูลก่อนบันทึก       | `Form`, `GlobalKey<FormState>`, `TextFormField`, `validator`                           |
+| 17   | ฟอร์มที่ตรวจข้อมูลก่อนบันทึก       | `Form`, `GlobalKey<FormState>`, `TextFormField`, `validator`, `int.tryParse`, `RegExp` |
 | 18   | บันทึกโปรไฟล์ลงฐานข้อมูล SQLite    | `flutter pub add`, `sqflite`, `CREATE TABLE`, `Future`, `async`/`await`, `mounted`     |
 | 19   | บันทึกรายการที่ต้องอ่าน            | `insert`, `query`, `update`, `delete`, `fromMap()`, `Checkbox`, `where`                |
 | 20   | เพื่อนร่วมชั้นจากเน็ต (มินิโปรเจกต์) | `http.get`, `jsonDecode`, `fromJson()`, `statusCode`, `FutureBuilder`                  |
@@ -523,6 +523,188 @@ class _EditProfilePageState extends State<EditProfilePage> {
 **ลองดู:** ลบชื่อจนว่างแล้วกด "บันทึก" จะเห็นข้อความสีแดงและหน้าไม่ปิด ลองพิมพ์แค่ `ab` แล้วกดอีกครั้ง ข้อความจะเปลี่ยนเป็น "ต้องยาวอย่างน้อย 3 ตัวอักษร"
 
 **ลองดู:** เพิ่ม `autovalidateMode: AutovalidateMode.onUserInteraction,` ใน `Form` (ต่อจาก `key: formKey,`) ข้อความสีแดงจะขึ้นและหายทันทีขณะพิมพ์ ไม่ต้องรอกดบันทึก
+
+### ตัวอย่างเพิ่มเติม: ตรวจตัวเลขและอีเมล
+
+ช่องชื่อตรวจแค่ "ว่างไหม" กับ "ยาวพอไหม" แต่ข้อมูลบางอย่างต้องตรวจ **รูปแบบ** ด้วย เช่น อายุต้องเป็นตัวเลข และอีเมลต้องมี `@` ตัวอย่างนี้เป็นไฟล์แยกสำหรับฝึก **ไม่ต้องแก้** `edit_profile_page.dart` และไม่มีผลกับขั้นที่ 18
+
+**สร้างไฟล์ใหม่** `lib/validate_example.dart`
+
+```dart
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: ValidateExamplePage(),
+    ),
+  );
+}
+
+class ValidateExamplePage extends StatefulWidget {
+  const ValidateExamplePage({super.key});
+
+  @override
+  State<ValidateExamplePage> createState() => _ValidateExamplePageState();
+}
+
+class _ValidateExamplePageState extends State<ValidateExamplePage> {
+  final formKey = GlobalKey<FormState>();
+  final ageController = TextEditingController();
+  final emailController = TextEditingController();
+
+  @override
+  void dispose() {
+    ageController.dispose();
+    emailController.dispose();
+    super.dispose();
+  }
+
+  // ===== ตรวจตัวเลข =====
+  String? validateAge(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) {
+      return 'กรุณากรอกอายุ';
+    }
+    final age = int.tryParse(text); // แปลงไม่ได้จะได้ null
+    if (age == null) {
+      return 'อายุต้องเป็นตัวเลขจำนวนเต็ม เช่น 20';
+    }
+    if (age < 15 || age > 100) {
+      return 'อายุต้องอยู่ระหว่าง 15 ถึง 100 ปี';
+    }
+    return null; // null = ผ่าน
+  }
+
+  // ===== ตรวจอีเมล =====
+  String? validateEmail(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) {
+      return 'กรุณากรอกอีเมล';
+    }
+    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!emailPattern.hasMatch(text)) {
+      return 'รูปแบบอีเมลไม่ถูกต้อง เช่น somchai@example.com';
+    }
+    return null;
+  }
+
+  void save() {
+    final isValid = formKey.currentState!.validate();
+    if (!isValid) return;
+
+    final age = int.parse(ageController.text.trim()); // ผ่าน validator แล้ว แปลงได้แน่นอน
+    final email = emailController.text.trim();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('ข้อมูลถูกต้อง: อายุ $age ปี อีเมล $email')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ตัวอย่างตรวจข้อมูล'),
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Form(
+          key: formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: ageController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'อายุ (ปี)',
+                  prefixIcon: Icon(Icons.cake),
+                  border: OutlineInputBorder(),
+                ),
+                validator: validateAge,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'อีเมล',
+                  prefixIcon: Icon(Icons.email),
+                  border: OutlineInputBorder(),
+                ),
+                validator: validateEmail,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: save,
+                  icon: const Icon(Icons.check),
+                  label: const Text('ตรวจข้อมูล'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+ไฟล์นี้มี `main()` ของตัวเอง จึงรันแยกจากแอปหลักได้ หยุดแอปเดิมก่อน แล้วรันคำสั่งนี้ในเทอร์มินัล
+
+```bash
+flutter run -d chrome -t lib/validate_example.dart
+```
+
+**ลองพิมพ์ค่าเหล่านี้แล้วกด "ตรวจข้อมูล"**
+
+| ช่อง  | พิมพ์                 | ผลที่ได้                                        |
+| ----- | --------------------- | ----------------------------------------------- |
+| อายุ  | (ว่าง)                | กรุณากรอกอายุ                                   |
+| อายุ  | `abc` หรือ `20.5`     | อายุต้องเป็นตัวเลขจำนวนเต็ม เช่น 20             |
+| อายุ  | `5` หรือ `-20`        | อายุต้องอยู่ระหว่าง 15 ถึง 100 ปี               |
+| อายุ  | `20`                  | ผ่าน                                            |
+| อีเมล | (ว่าง)                | กรุณากรอกอีเมล                                  |
+| อีเมล | `somchai`             | รูปแบบอีเมลไม่ถูกต้อง (ไม่มี `@`)               |
+| อีเมล | `somchai@example`     | รูปแบบอีเมลไม่ถูกต้อง (ไม่มีจุดหลัง `@`)        |
+| อีเมล | `somchai@example.com` | ผ่าน                                            |
+
+**อธิบาย: การตรวจตัวเลข**
+
+- ค่าในช่องพิมพ์เป็น `String` เสมอ แม้จะพิมพ์ `20` จึงต้องแปลงเป็น `int` ก่อนเปรียบเทียบด้วย `<` หรือ `>`
+- `int.tryParse(text)` แปลงข้อความเป็นจำนวนเต็ม ถ้าแปลงไม่ได้จะได้ `null` ส่วน `int.parse(text)` ถ้าแปลงไม่ได้จะเกิด error จึงใช้ `tryParse` ตอนตรวจ และใช้ `parse` ใน `save()` หลังตรวจผ่านแล้ว
+- ตรวจเรียงตามลำดับ: ว่างไหม → เป็นตัวเลขไหม → อยู่ในช่วงไหม
+- ถ้ารับทศนิยมด้วย เช่น เกรดเฉลี่ย `3.25` ให้ใช้ `double.tryParse(text)` แทน
+- `keyboardType: TextInputType.number` แค่ให้มือถือแสดงแป้นตัวเลข **ไม่ได้ตรวจข้อมูลให้** ผู้ใช้ยังวางข้อความหรือพิมพ์ตัวอักษรจากคีย์บอร์ดคอมพิวเตอร์ได้ จึงต้องมี `validator` เสมอ
+
+**อธิบาย: การตรวจอีเมล**
+
+- `RegExp` (Regular Expression) คือ "แม่แบบ" ของข้อความ `hasMatch(text)` ได้ `true` ถ้าข้อความตรงกับแม่แบบ
+- `r'...'` คือ raw string ให้ Dart อ่าน `\` และ `$` เป็นตัวอักษรธรรมดา ถ้าลืม `r` แม่แบบจะผิด
+
+| ส่วนของแม่แบบ | ความหมาย                                                | ตรงกับ    |
+| ------------- | ------------------------------------------------------- | --------- |
+| `^`           | เริ่มต้นข้อความ                                         |           |
+| `[^@\s]+`     | ตัวอักษรอะไรก็ได้ที่ไม่ใช่ `@` หรือช่องว่าง 1 ตัวขึ้นไป | `somchai` |
+| `@`           | เครื่องหมาย `@`                                         | `@`       |
+| `[^@\s]+`     | ชื่อโดเมน                                               | `example` |
+| `\.`          | จุด (ต้องมี `\` นำหน้า เพราะ `.` เฉย ๆ แปลว่าตัวอะไรก็ได้) | `.`   |
+| `[^@\s]+`     | ส่วนท้ายของโดเมน                                        | `com`     |
+| `$`           | จบข้อความ                                               |           |
+
+- แม่แบบนี้ตรวจแค่ **รูปแบบ** ไม่ได้บอกว่าอีเมลนั้นมีอยู่จริง แอปจริงจะส่งลิงก์หรือรหัสไปให้ยืนยันทางอีเมล
+
+**อธิบาย: การแยก validator เป็นเมธอด**
+
+- `validator: validateAge` ส่งชื่อเมธอดไปโดย **ไม่มีวงเล็บ** เหมือน `onPressed: save` ใช้แทน `validator: (value) { ... }` ได้ ทำให้ `build()` สั้นลง
+- `String?` หน้าชื่อเมธอดแปลว่าคืนได้ทั้งข้อความ (ไม่ผ่าน) และ `null` (ผ่าน)
+- `value?.trim() ?? ''` คือถ้า `value` เป็น `null` ให้ใช้ข้อความว่างแทน
+
+> ฝึกเสร็จแล้วลบ `lib/validate_example.dart` ได้ แล้วรันแอปหลักด้วย `flutter run` ตามเดิมก่อนไปขั้นที่ 18
 
 ## ขั้นที่ 18: บันทึกโปรไฟล์ลงฐานข้อมูล SQLite
 
