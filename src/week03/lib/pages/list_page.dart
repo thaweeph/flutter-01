@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'subject_detail_page.dart';
 
 class ListPage extends StatelessWidget {
   const ListPage({super.key});
@@ -32,8 +33,12 @@ class ListPage extends StatelessWidget {
               subtitle: const Text('3 หน่วยกิต'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('คุณเลือกวิชา ${subjects[index]}')),
+                Navigator.push( // ← เปลี่ยน
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        SubjectDetailPage(subject: subjects[index]),
+                  ),
                 );
               },
             ),
